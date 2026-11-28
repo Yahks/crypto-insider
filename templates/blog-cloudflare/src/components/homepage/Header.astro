@@ -1,0 +1,164 @@
+---
+---
+
+<header class="qe-header">
+  <div class="header-inner">
+    <!-- Brand Logo -->
+    <a href="/" class="brand-logo">
+      <div class="logo-bars">
+        <span class="bar bar-1"></span>
+        <span class="bar bar-2"></span>
+        <span class="bar bar-3"></span>
+      </div>
+      <div class="logo-text">
+        <span class="logo-title">QuantEdge</span>
+        <span class="logo-tagline">Research. Evidence. Performance.</span>
+      </div>
+    </a>
+
+    <!-- Navigation Links -->
+    <nav class="nav-menu">
+      <a href="/" class="nav-item active">Home</a>
+      <div class="nav-dropdown">
+        <a href="#research" class="nav-item">Research ▾</a>
+      </div>
+      <div class="nav-dropdown">
+        <a href="#strategies" class="nav-item">Strategies ▾</a>
+      </div>
+      <a href="#signals" class="nav-item">Signals</a>
+      <div class="nav-dropdown">
+        <a href="#performance" class="nav-item">Performance ▾</a>
+      </div>
+      <a href="/pages/about" class="nav-item">About ▾</a>
+    </nav>
+
+    <!-- Header Right Actions -->
+    <div class="header-actions">
+      <button type="button" class="search-icon-btn" aria-label="Search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+      </button>
+
+      <a href="#subscribe" class="subscribe-btn">Subscribe</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .qe-header {
+    height: 72px;
+    background: rgba(7, 20, 38, 0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--qe-border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-inner {
+    max-width: var(--qe-max-width);
+    margin: 0 auto;
+    height: 100%;
+    padding: 0 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+  }
+
+  .logo-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 24px;
+  }
+
+  .bar {
+    width: 4px;
+    background: var(--qe-accent);
+    border-radius: 2px;
+  }
+
+  .bar-1 { height: 14px; opacity: 0.6; }
+  .bar-2 { height: 20px; opacity: 0.85; }
+  .bar-3 { height: 26px; }
+
+  .logo-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .logo-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--qe-text-primary);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .logo-tagline {
+    font-size: 8px;
+    color: var(--qe-text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .nav-menu {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+
+  .nav-item {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--qe-text-secondary);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-item:hover,
+  .nav-item.active {
+    color: var(--qe-text-primary);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .search-icon-btn {
+    background: none;
+    border: none;
+    color: var(--qe-text-secondary);
+    cursor: pointer;
+    padding: 6px;
+  }
+
+  .subscribe-btn {
+    background: var(--qe-accent);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 8px 18px;
+    border-radius: 6px;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+
+  .subscribe-btn:hover {
+    background: var(--qe-accent-hover);
+  }
+
+  @media (max-width: 900px) {
+    .nav-menu {
+      display: none;
+    }
+  }
+</style>
