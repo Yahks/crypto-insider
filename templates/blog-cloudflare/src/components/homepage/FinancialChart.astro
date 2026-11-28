@@ -1,0 +1,230 @@
+---
+interface Props {
+  symbol?: string;
+  signal?: {
+    instrument: string;
+    direction: "Buy" | "Sell";
+    entry: string;
+    sl: string;
+    tp: string;
+    pnl: string;
+    updated: string;
+  };
+}
+
+const {
+  symbol = "FX:EURUSD",
+  signal = {
+    instrument: "XAU/USD",
+    direction: "Buy",
+    entry: "2,675.40",
+    sl: "2,670.00",
+    tp: "2,685.00",
+    pnl: "+0.42%",
+    updated: "2m ago"
+  }
+} = Astro.props;
+---
+
+<div class="chart-hero-container">
+  <!-- Interactive Live Financial Chart -->
+  <div class="tradingview-widget-wrapper" id="hero-tv-chart">
+    <div class="tradingview-widget-container" style="height:100%;width:100%">
+      <div id="tradingview_advanced_chart" style="height:100%;width:100%"></div>
+    </div>
+  </div>
+
+  <!-- Floating Live Signal Card (from wireframe) -->
+  <div class="live-signal-card">
+    <div class="signal-header">
+      <span class="live-pulse"></span>
+      <span class="signal-title">Live Signal</span>
+    </div>
+    <div class="signal-row">
+      <span class="signal-label">Instrument:</span>
+      <span class="signal-value">{signal.instrument}</span>
+    </div>
+    <div class="signal-row">
+      <span class="signal-label">Direction:</span>
+      <span class={`signal-badge ${signal.direction.toLowerCase()}`}>{signal.direction}</span>
+    </div>
+    <div class="signal-row">
+      <span class="signal-label">Entry:</span>
+      <span class="signal-value">{signal.entry}</span>
+    </div>
+    <div class="signal-row">
+      <span class="signal-label">SL:</span>
+      <span class="signal-value">{signal.sl}</span>
+    </div>
+    <div class="signal-row">
+      <span class="signal-label">TP:</span>
+      <span class="signal-value">{signal.tp}</span>
+    </div>
+    <div class="signal-divider"></div>
+    <div class="signal-row pnl-row">
+      <span class="signal-label">P/L:</span>
+      <span class="signal-pnl positive">{signal.pnl}</span>
+    </div>
+    <div class="signal-footer">
+      <span>Updated: {signal.updated}</span>
+      <span class="chevron">›</span>
+    </div>
+  </div>
+</div>
+
+<script is:inline src="https://s3.tradingview.com/tv.js"></script>
+<script is:inline define:vars={{ symbol }}>
+  function initHeroChart() {
+    if (typeof TradingView !== 'undefined' && document.getElementById('tradingview_advanced_chart')) {
+      new TradingView.widget({
+        "autosize": true,
+        "symbol": symbol,
+        "interval": "60",
+        "timezone": "Etc/UTC",
+        "theme": "dark",
+        "style": "1",
+        "locale": "en",
+        "toolbar_bg": "#10223A",
+        "enable_publishing": false,
+        "hide_side_toolbar": false,
+        "allow_symbol_change": true,
+        "container_id": "tradingview_advanced_chart",
+        "backgroundColor": "#071426",
+        "gridColor": "rgba(255, 255, 255, 0.04)",
+        "hide_volume": false
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initHeroChart);
+  } else {
+    setTimeout(initHeroChart, 300);
+  }
+</script>
+
+<style>
+  .chart-hero-container {
+    position: relative;
+    width: 100%;
+    height: 480px;
+    background: var(--qe-surface);
+    border: 1px solid var(--qe-border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+  }
+
+  .tradingview-widget-wrapper {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Live Signal Floating Card */
+  .live-signal-card {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 180px;
+    background: rgba(16, 34, 58, 0.92);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(22, 136, 248, 0.35);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 11px;
+    z-index: 10;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  }
+
+  .signal-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+
+  .live-pulse {
+    width: 7px;
+    height: 7px;
+    background: var(--qe-positive);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--qe-positive);
+    animation: pulse 1.8s infinite;
+  }
+
+  @keyframes pulse {
+    0% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.85); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  .signal-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+
+  .signal-label {
+    color: var(--qe-text-muted);
+  }
+
+  .signal-value {
+    color: var(--qe-text-primary);
+    font-weight: 600;
+    font-family: monospace;
+  }
+
+  .signal-badge {
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: 10px;
+  }
+
+  .signal-badge.buy {
+    background: var(--qe-positive-bg);
+    color: var(--qe-positive);
+    border: 1px solid var(--qe-positive);
+  }
+
+  .signal-divider {
+    height: 1px;
+    background: var(--qe-border);
+    margin: 6px 0;
+  }
+
+  .signal-pnl {
+    font-weight: 700;
+    font-size: 12px;
+  }
+
+  .signal-pnl.positive {
+    color: var(--qe-positive);
+  }
+
+  .signal-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 6px;
+    font-size: 9px;
+    color: var(--qe-text-muted);
+  }
+
+  @media (max-width: 900px) {
+    .chart-hero-container {
+      height: 380px;
+    }
+    .live-signal-card {
+      top: 8px;
+      right: 8px;
+      transform: scale(0.9);
+      transform-origin: top right;
+    }
+  }
+</style>
