@@ -7,14 +7,14 @@
  "d1_databases": [
   {
    "binding": "DB",
-   "database_name": "market",
-   "database_id": "3cbc2a7b-53eb-49d0-a6ce-742ff254d46f"
+   "database_name": "US DB",
+   "database_id": "4a950cd0-d039-4fba-accb-b722a6a82038"
   }
  ],
  "r2_buckets": [
   {
-   "binding": "MEDIA",
-   "bucket_name": "marketstock"
+   "binding": "US-media",
+   "bucket_name": "usdollar"
   }
  ],
  "triggers": {
