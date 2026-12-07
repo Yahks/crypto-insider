@@ -7,7 +7,7 @@
  "d1_databases": [
   {
    "binding": "DB",
-   "database_name": "US DB",
+   "database_name": "us-db",
    "database_id": "4a950cd0-d039-4fba-accb-b722a6a82038"
   }
  ],
