@@ -16,8 +16,5 @@
    "binding": "MEDIA",
    "bucket_name": "crypto-insider-media"
   }
- ],
- "triggers": {
-  "crons": ["* * * * *"]
- }
+ ]
 }
