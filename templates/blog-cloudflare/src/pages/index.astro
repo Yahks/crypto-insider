@@ -11,7 +11,7 @@ import { resolveBlogSiteIdentity } from "../utils/site-identity";
 
 const POSTS_LIMIT = 4;
 
-// 1. Fetch Settings + all posts from D1
+// 1. Fetch Settings + all posts
 const [{ entries: posts, cacheHint }, settings] = await Promise.all([
 	getEmDashCollection("posts", {
 		orderBy: { published_at: "desc" },
@@ -41,7 +41,7 @@ function toCard(post) {
 		featured_image: post.data.featured_image,
 		category:
 			(categoriesByEntry.get(post.data.id) ?? [])[0]?.label ||
-			"Market Analysis",
+			"Uncategorized",
 		categorySlug:
 			(categoriesByEntry.get(post.data.id) ?? [])[0]?.slug || "",
 		tags: (tagsByEntry.get(post.data.id) ?? []).map((t) => ({
@@ -77,15 +77,7 @@ function getCategoryPosts(categoryLabel, limit = POSTS_LIMIT) {
 		.replace(/[^a-z0-9]+/g, "-")
 		.replace(/^-+|-+$/g, "");
 
-	let matched = null;
-	for (const [slugKey] of postsByCategorySlug) {
-		if (slugKey === target || slugKey.includes(target)) {
-			matched = slugKey;
-			break;
-		}
-	}
-
-	const raw = matched ? postsByCategorySlug.get(matched) : [];
+	const raw = postsByCategorySlug.get(target) ?? [];
 	return raw
 		.sort(
 			(a, b) =>
@@ -96,30 +88,14 @@ function getCategoryPosts(categoryLabel, limit = POSTS_LIMIT) {
 		.map(toCard);
 }
 
-// =========================================================
-// 5. YOUR EXACT CATEGORY-DRIVEN DATASET LOGIC (LOCKED IN)
-// =========================================================
-const latestResearch = getCategoryPosts("Latest Research").length > 0 
-	? getCategoryPosts("Latest Research") 
-	: posts.slice(0, 4).map(toCard);
+// 5. Build the four section datasets from categories
+const latestResearch = getCategoryPosts("Latest Research");
+const performanceOverview = getCategoryPosts("Performance Overview");
+const strategyAutopsies = getCategoryPosts("Strategy Autopsies");
+const strategyLibrary = getCategoryPosts("Strategy Library");
+const newsPosts = getCategoryPosts("News", POSTS_LIMIT);
 
-const performanceOverview = getCategoryPosts("Performance Overview").length > 0
-	? getCategoryPosts("Performance Overview")
-	: posts.slice(1, 5).map(toCard);
-
-const strategyAutopsies = getCategoryPosts("Strategy Autopsies").length > 0
-	? getCategoryPosts("Strategy Autopsies")
-	: posts.slice(0, 3).map(toCard);
-
-const strategyLibrary = getCategoryPosts("Strategy Library").length > 0
-	? getCategoryPosts("Strategy Library")
-	: posts.slice(2, 7).map(toCard);
-
-const newsPosts = getCategoryPosts("News").length > 0 
-	? getCategoryPosts("News") 
-	: posts.slice(0, 4).map(toCard);
-
-// Hero metrics from real data
+// Hero proof metrics derived from the fetched data
 const totalResearchArticles = posts.length;
 const uniqueCategories = new Set(
 	[...categoriesByEntry.values()].flat().map((c) => c.slug),
@@ -132,7 +108,7 @@ const uniqueCategories = new Set(
 >
 	<div class="quantedge-page">
 		<!-- ========================================================= -->
-		<!-- 1. HERO SECTION (42:58 SPLIT)                             -->
+		<!-- 1. HERO SECTION                                          -->
 		<!-- ========================================================= -->
 		<section class="hero-section">
 			<div class="container hero-grid">
@@ -151,7 +127,16 @@ const uniqueCategories = new Set(
 							Explore Research <span>→</span>
 						</a>
 						<a href="#performance" class="btn btn-secondary">
-							<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"></path><path d="M18 9l-5 5-4-4-6 6"></path></svg>
+							<svg
+								width="15"
+								height="15"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								><path d="M3 3v18h18"></path><path
+									d="M18 9l-5 5-4-4-6 6"></path></svg
+							>
 							View Performance
 						</a>
 					</div>
@@ -167,14 +152,14 @@ const uniqueCategories = new Set(
 						<div class="metric-item">
 							<span class="metric-icon">📡</span>
 							<div>
-								<div class="metric-val">{strategyLibrary.length || 6}</div>
+								<div class="metric-val">{strategyLibrary.length}</div>
 								<div class="metric-lbl">Live Strategies</div>
 							</div>
 						</div>
 						<div class="metric-item">
 							<span class="metric-icon">🗂</span>
 							<div>
-								<div class="metric-val">{uniqueCategories || 15}</div>
+								<div class="metric-val">{uniqueCategories}</div>
 								<div class="metric-lbl">Categories</div>
 							</div>
 						</div>
@@ -190,37 +175,11 @@ const uniqueCategories = new Set(
 
 				<div class="hero-chart-col">
 					<div class="chart-container">
-						<div class="tradingview-widget-container" id="hero-tv-container">
+						<div
+							class="tradingview-widget-container"
+							id="hero-tv-container"
+						>
 							<div class="tradingview-widget-container__widget"></div>
-						</div>
-
-						<!-- Floating Live Signal Card Overlay -->
-						<div class="floating-signal-card">
-							<div class="signal-header">
-								<span class="pulse-dot"></span>
-								<span class="signal-title">Live Signal</span>
-							</div>
-							<div class="signal-row">
-								<span class="s-label">Instrument:</span>
-								<span class="s-val">XAU/USD</span>
-							</div>
-							<div class="signal-row">
-								<span class="s-label">Direction:</span>
-								<span class="signal-badge buy">Buy</span>
-							</div>
-							<div class="signal-row">
-								<span class="s-label">Entry:</span>
-								<span class="s-val">2,675.40</span>
-							</div>
-							<div class="signal-row">
-								<span class="s-label">SL / TP:</span>
-								<span class="s-val">2,670 / 2,685</span>
-							</div>
-							<div class="signal-divider"></div>
-							<div class="signal-row">
-								<span class="s-label">P/L:</span>
-								<span class="text-positive font-bold">+0.42%</span>
-							</div>
 						</div>
 					</div>
 				</div>
@@ -228,126 +187,150 @@ const uniqueCategories = new Set(
 		</section>
 
 		<!-- ========================================================= -->
-		<!-- 2. LATEST RESEARCH (FROM YOUR latestResearch DATASET)     -->
+		<!-- 2. LATEST RESEARCH (category-driven)                      -->
 		<!-- ========================================================= -->
 		<section class="section-block" id="research">
 			<div class="container">
 				<div class="section-heading-bar">
 					<div>
 						<span class="section-tag">Latest Research</span>
-						<h2 class="section-title">In-Depth Analysis. Real Market Context.</h2>
-						<p class="section-subtitle">Explore our latest research reports, market analysis and quantitative insights.</p>
+						<h2 class="section-title">
+							In-Depth Analysis. Real Market Context.
+						</h2>
+						<p class="section-subtitle">
+							Explore our latest research reports, market analysis and
+							quantitative insights.
+						</p>
 					</div>
-					<a href="/posts" class="section-link">View All Research →</a>
+					<a
+						href={`/category/${latestResearch[0]?.categorySlug || "latest-research"}`}
+						class="section-link">View All Research →</a
+					>
 				</div>
 
-				{latestResearch.length === 0 ? (
-					<p class="empty-state">No research posts published yet.</p>
-				) : (
-					<div class="research-grid">
-						{latestResearch.map((card) => (
-							<article class="research-card">
-								<a href={`/posts/${card.id}`} class="card-img-link">
-									{card.featured_image ? (
-										<div class="card-thumb">
-											<Image image={card.featured_image} />
-										</div>
-									) : (
-										<div class="card-thumb placeholder-thumb">
-											<span class="thumb-icon">📊</span>
-										</div>
-									)}
-								</a>
-								<div class="card-body">
-									<div class="card-category-pill">{card.category}</div>
-									<a href={`/posts/${card.id}`} class="card-title-link">
-										<h3 class="card-title">{card.title}</h3>
+				{
+					latestResearch.length === 0 ? (
+						<p class="empty-state">No research posts published yet.</p>
+					) : (
+						<div class="research-grid">
+							{latestResearch.map((card) => (
+								<article class="research-card">
+									<a href={`/posts/${card.id}`} class="card-img-link">
+										{card.featured_image ? (
+											<div class="card-thumb">
+												<Image image={card.featured_image} />
+											</div>
+										) : (
+											<div class="card-thumb placeholder-thumb">
+												<span class="thumb-icon">📊</span>
+											</div>
+										)}
 									</a>
-									<p class="card-summary">{card.excerpt}</p>
-									<div class="card-meta">
-										<span>📅 {card.date}</span>
-										<span>⏱ {card.readingTime} min read</span>
+									<div class="card-body">
+										<div class="card-category-pill">{card.category}</div>
+										<a href={`/posts/${card.id}`} class="card-title-link">
+											<h3 class="card-title">{card.title}</h3>
+										</a>
+										<p class="card-summary">{card.excerpt}</p>
+										<div class="card-meta">
+											<span>📅 {card.date}</span>
+											<span>⏱ {card.readingTime} min read</span>
+										</div>
 									</div>
-								</div>
-							</article>
-						))}
-					</div>
-				)}
+								</article>
+							))}
+						</div>
+					)
+				}
 			</div>
 		</section>
 
 		<!-- ========================================================= -->
-		<!-- 3. PERFORMANCE OVERVIEW (FROM performanceOverview)        -->
+		<!-- 3. PERFORMANCE OVERVIEW (category-driven)                 -->
 		<!-- ========================================================= -->
 		<section class="section-block bg-surface" id="performance">
 			<div class="container">
 				<div class="section-heading-bar">
 					<div>
 						<span class="section-tag">Performance Overview</span>
-						<h2 class="section-title">Transparent Performance. Measurable Results.</h2>
-						<p class="section-subtitle">Track record, drawdowns, and benchmark comparisons from the research desk.</p>
+						<h2 class="section-title">
+							Transparent Performance. Measurable Results.
+						</h2>
+						<p class="section-subtitle">
+							Track record, drawdowns, and benchmark comparisons from the
+							research desk.
+						</p>
 					</div>
-					<a href="/posts" class="section-link">View All Reports →</a>
+					<a
+						href={`/category/${performanceOverview[0]?.categorySlug || "performance-overview"}`}
+						class="section-link">View All Reports →</a
+					>
 				</div>
 
-				{performanceOverview.length === 0 ? (
-					<p class="empty-state">No performance reports published yet.</p>
-				) : (
-					<div class="research-grid">
-						{performanceOverview.map((card) => (
-							<article class="research-card">
-								<a href={`/posts/${card.id}`} class="card-img-link">
-									{card.featured_image ? (
-										<div class="card-thumb">
-											<Image image={card.featured_image} />
-										</div>
-									) : (
-										<div class="card-thumb placeholder-thumb">
-											<span class="thumb-icon">📈</span>
-										</div>
-									)}
-								</a>
-								<div class="card-body">
-									<div class="card-category-pill">{card.category}</div>
-									<a href={`/posts/${card.id}`} class="card-title-link">
-										<h3 class="card-title">{card.title}</h3>
+				{
+					performanceOverview.length === 0 ? (
+						<p class="empty-state">No performance reports published yet.</p>
+					) : (
+						<div class="research-grid">
+							{performanceOverview.map((card) => (
+								<article class="research-card">
+									<a href={`/posts/${card.id}`} class="card-img-link">
+										{card.featured_image ? (
+											<div class="card-thumb">
+												<Image image={card.featured_image} />
+											</div>
+										) : (
+											<div class="card-thumb placeholder-thumb">
+												<span class="thumb-icon">📈</span>
+											</div>
+										)}
 									</a>
-									<p class="card-summary">{card.excerpt}</p>
-									<div class="card-meta">
-										<span>📅 {card.date}</span>
-										<span>⏱ {card.readingTime} min read</span>
+									<div class="card-body">
+										<div class="card-category-pill">{card.category}</div>
+										<a href={`/posts/${card.id}`} class="card-title-link">
+											<h3 class="card-title">{card.title}</h3>
+										</a>
+										<p class="card-summary">{card.excerpt}</p>
+										<div class="card-meta">
+											<span>📅 {card.date}</span>
+											<span>⏱ {card.readingTime} min read</span>
+										</div>
 									</div>
-								</div>
-							</article>
-						))}
-					</div>
-				)}
+								</article>
+							))}
+						</div>
+					)
+				}
 			</div>
 		</section>
 
 		<!-- ========================================================= -->
-		<!-- 4. STRATEGY AUTOPSIES (FROM strategyAutopsies)            -->
+		<!-- 4. STRATEGY AUTOPSIES (category-driven)                   -->
 		<!-- ========================================================= -->
 		<section class="section-block" id="autopsies">
 			<div class="container">
 				<div class="section-heading-bar">
 					<div>
 						<h2 class="section-title">Strategy Autopsies</h2>
-						<p class="section-subtitle">Learn from every trade — wins and results.</p>
+						<p class="section-subtitle">
+							Learn from every trade — wins and results.
+						</p>
 					</div>
-					<a href="/posts" class="section-link">View All Reports →</a>
+					<a
+						href={`/category/${strategyAutopsies[0]?.categorySlug || "strategy-autopsies"}`}
+						class="section-link">View All Reports →</a
+					>
 				</div>
 
-				{strategyAutopsies.length === 0 ? (
-					<p class="empty-state">No strategy reports published yet.</p>
-				) : (
-					<div class="autopsies-grid">
-						{strategyAutopsies.map((card, idx) => {
-							const isNegative = idx === 0;
-							return (
+				{
+					strategyAutopsies.length === 0 ? (
+						<p class="empty-state">No strategy reports published yet.</p>
+					) : (
+						<div class="autopsies-grid">
+							{strategyAutopsies.map((card) => (
 								<div class="autopsy-card">
-									<div class={`autopsy-badge ${isNegative ? "badge-stopped" : "badge-profitable"}`}>
-										{isNegative ? "Stopped Out" : "Profitable"}
+									<div class="autopsy-badge badge-mixed">
+										{card.category}
 									</div>
 									<h3 class="autopsy-title">{card.title}</h3>
 									<p class="card-summary">{card.excerpt}</p>
@@ -359,71 +342,81 @@ const uniqueCategories = new Set(
 										Read Full Report →
 									</a>
 								</div>
-							);
-						})}
-					</div>
-				)}
+							))}
+						</div>
+					)
+				}
 			</div>
 		</section>
 
 		<!-- ========================================================= -->
-		<!-- 5. STRATEGY LIBRARY (FROM strategyLibrary)                -->
+		<!-- 5. STRATEGY LIBRARY (category-driven)                     -->
 		<!-- ========================================================= -->
 		<section class="section-block bg-surface" id="strategies">
 			<div class="container">
 				<div class="section-heading-bar">
 					<div>
 						<h2 class="section-title">Strategy Library</h2>
-						<p class="section-subtitle">Explore our documented strategies and their performance.</p>
+						<p class="section-subtitle">
+							Explore our documented strategies and their performance.
+						</p>
 					</div>
-					<a href="/posts" class="section-link">View All Strategies →</a>
+					<a
+						href={`/category/${strategyLibrary[0]?.categorySlug || "strategy-library"}`}
+						class="section-link">View All Strategies →</a
+					>
 				</div>
 
-				{strategyLibrary.length === 0 ? (
-					<p class="empty-state">No strategies documented yet.</p>
-				) : (
-					<div class="research-grid">
-						{strategyLibrary.map((card) => (
-							<article class="research-card">
-								<a href={`/posts/${card.id}`} class="card-img-link">
-									{card.featured_image ? (
-										<div class="card-thumb">
-											<Image image={card.featured_image} />
-										</div>
-									) : (
-										<div class="card-thumb placeholder-thumb">
-											<span class="thumb-icon">🎯</span>
-										</div>
-									)}
-								</a>
-								<div class="card-body">
-									<div class="card-category-pill">{card.category}</div>
-									<a href={`/posts/${card.id}`} class="card-title-link">
-										<h3 class="card-title">{card.title}</h3>
+				{
+					strategyLibrary.length === 0 ? (
+						<p class="empty-state">No strategies documented yet.</p>
+					) : (
+						<div class="research-grid">
+							{strategyLibrary.map((card) => (
+								<article class="research-card">
+									<a href={`/posts/${card.id}`} class="card-img-link">
+										{card.featured_image ? (
+											<div class="card-thumb">
+												<Image image={card.featured_image} />
+											</div>
+										) : (
+											<div class="card-thumb placeholder-thumb">
+												<span class="thumb-icon">🎯</span>
+											</div>
+										)}
 									</a>
-									<p class="card-summary">{card.excerpt}</p>
-									<div class="card-meta">
-										<span>📅 {card.date}</span>
-										<span>⏱ {card.readingTime} min read</span>
+									<div class="card-body">
+										<div class="card-category-pill">{card.category}</div>
+										<a href={`/posts/${card.id}`} class="card-title-link">
+											<h3 class="card-title">{card.title}</h3>
+										</a>
+										<p class="card-summary">{card.excerpt}</p>
+										<div class="card-meta">
+											<span>📅 {card.date}</span>
+											<span>⏱ {card.readingTime} min read</span>
+										</div>
 									</div>
-								</div>
-							</article>
-						))}
-					</div>
-				)}
+								</article>
+							))}
+						</div>
+					)
+				}
 			</div>
 		</section>
 
 		<!-- ========================================================= -->
-		<!-- 6. METHODOLOGY BANNER                                     -->
+		<!-- 6. NEWS / METHODOLOGY BANNER (category-driven)            -->
 		<!-- ========================================================= -->
 		<section class="section-block" id="methodology">
 			<div class="container">
 				<div class="methodology-card">
 					<div class="method-left">
-						<h2 class="method-title">Research Before Conclusions.<br />Evidence Before Predictions.</h2>
+						<h2 class="method-title">
+							Research Before Conclusions.<br />Evidence Before Predictions.
+						</h2>
 						<p class="method-desc">
-							A disciplined research process combining data, quantitative models, and real-world market conditions.
+							A disciplined research process combining data, quantitative
+							models, and real-world market conditions.
 						</p>
 					</div>
 
@@ -449,11 +442,61 @@ const uniqueCategories = new Set(
 						</div>
 					</div>
 				</div>
+
+				<!-- News articles -->
+				<div class="section-heading-bar news-heading">
+					<div>
+						<span class="section-tag">News</span>
+						<h2 class="section-title">Latest From the Desk</h2>
+						<p class="section-subtitle">
+							Updates, announcements and market commentary.
+						</p>
+					</div>
+					<a
+						href={`/category/${newsPosts[0]?.categorySlug || "news"}`}
+						class="section-link">View All News →</a
+					>
+				</div>
+
+				{
+					newsPosts.length === 0 ? (
+						<p class="empty-state">No news published yet.</p>
+					) : (
+						<div class="research-grid">
+							{newsPosts.map((card) => (
+								<article class="research-card">
+									<a href={`/posts/${card.id}`} class="card-img-link">
+										{card.featured_image ? (
+											<div class="card-thumb">
+												<Image image={card.featured_image} />
+											</div>
+										) : (
+											<div class="card-thumb placeholder-thumb">
+												<span class="thumb-icon">📰</span>
+											</div>
+										)}
+									</a>
+									<div class="card-body">
+										<div class="card-category-pill">{card.category}</div>
+										<a href={`/posts/${card.id}`} class="card-title-link">
+											<h3 class="card-title">{card.title}</h3>
+										</a>
+										<p class="card-summary">{card.excerpt}</p>
+										<div class="card-meta">
+											<span>📅 {card.date}</span>
+											<span>⏱ {card.readingTime} min read</span>
+										</div>
+									</div>
+								</article>
+							))}
+						</div>
+					)
+				}
 			</div>
 		</section>
 
 		<!-- ========================================================= -->
-		<!-- 7. NEWSLETTER SUBSCRIPTION STRIP                          -->
+		<!-- 7. NEWSLETTER STRIP                                       -->
 		<!-- ========================================================= -->
 		<section class="section-block bg-surface" id="subscribe">
 			<div class="container">
@@ -462,12 +505,22 @@ const uniqueCategories = new Set(
 						<div class="nl-icon">✉️</div>
 						<div>
 							<h3 class="nl-title">Stay Ahead of the Research</h3>
-							<p class="nl-sub">Get the latest reports, market insights and strategy updates.</p>
+							<p class="nl-sub">
+								Get the latest reports, market insights and strategy updates.
+							</p>
 						</div>
 					</div>
 
-					<form class="nl-form" onsubmit="event.preventDefault(); alert('Subscribed to Research Desk!');">
-						<input type="email" placeholder="Enter your email address" required class="nl-input" />
+					<form
+						class="nl-form"
+						onsubmit="event.preventDefault(); alert('Subscribed to Research Desk!');"
+					>
+						<input
+							type="email"
+							placeholder="Enter your email address"
+							required
+							class="nl-input"
+						/>
 						<button type="submit" class="btn btn-primary">Subscribe</button>
 					</form>
 				</div>
@@ -482,25 +535,26 @@ const uniqueCategories = new Set(
 			if (box && !box.querySelector("script")) {
 				const s = document.createElement("script");
 				s.type = "text/javascript";
-				s.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
+				s.src =
+					"https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
 				s.async = true;
 				s.text = JSON.stringify({
-					"autosize": true,
-					"symbol": "FX:EURUSD",
-					"interval": "60",
-					"timezone": "Etc/UTC",
-					"theme": "dark",
-					"style": "1",
-					"locale": "en",
-					"enable_publishing": false,
-					"backgroundColor": "rgba(16, 34, 58, 1)",
-					"gridColor": "rgba(255, 255, 255, 0.04)",
-					"hide_top_toolbar": false,
-					"hide_legend": false,
-					"save_image": false,
-					"calendar": false,
-					"hide_volume": false,
-					"support_host": "https://www.tradingview.com"
+					autosize: true,
+					symbol: "FX:EURUSD",
+					interval: "60",
+					timezone: "Etc/UTC",
+					theme: "dark",
+					style: "1",
+					locale: "en",
+					enable_publishing: false,
+					backgroundColor: "rgba(16, 34, 58, 1)",
+					gridColor: "rgba(255, 255, 255, 0.04)",
+					hide_top_toolbar: false,
+					hide_legend: false,
+					save_image: false,
+					calendar: false,
+					hide_volume: false,
+					support_host: "https://www.tradingview.com",
 				});
 				box.appendChild(s);
 			}
@@ -654,20 +708,7 @@ const uniqueCategories = new Set(
 	}
 
 	/* Floating Live Signal */
-	.floating-signal-card {
-		position: absolute;
-		top: 14px;
-		right: 14px;
-		width: 175px;
-		background: rgba(16, 34, 58, 0.94);
-		backdrop-filter: blur(8px);
-		border: 1px solid rgba(22, 136, 248, 0.35);
-		border-radius: 8px;
-		padding: 10px 12px;
-		font-size: 11px;
-		z-index: 10;
-		box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-	}
+
 
 	.signal-header {
 		display: flex;
